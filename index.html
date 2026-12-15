@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AHP Consistency Calculator — Free Demo | Decision Matrix Toolkit</title>
+<meta name="description" content="Free AHP pairwise comparison calculator: geometric-mean weights, lambda max, consistency index and consistency ratio for up to 8 criteria.">
+<style>
+:root{--navy:#0f2a43;--teal:#0e7c7b;--bg:#f4f8fa;--card:#fff;--line:#cfdde6;--input:#fff3c4;--good:#e2efda;--bad:#f8d7da;--muted:#5a6b7a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:#16232e}
+header{background:var(--navy);color:#fff;padding:28px 20px}header h1{margin:0 0 6px;font-size:1.7rem}header p{margin:0;opacity:.88;max-width:760px}
+main{max-width:960px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px;box-shadow:0 1px 4px rgba(15,42,67,.06)}
+h2{margin:.1em 0 .6em;color:var(--navy);font-size:1.15rem}
+label{font-weight:600}select,input[type=text]{padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--input);font:inherit}
+button{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+button:hover{background:#0a6564}.ghost{background:#e8f1f5;color:var(--navy)}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid var(--line);padding:7px;text-align:center}
+th{background:var(--navy);color:#fff;font-weight:600}td.name{text-align:left;font-weight:600}
+.bar{height:14px;background:#e8f1f5;border-radius:7px;overflow:hidden;min-width:120px}.bar>i{display:block;height:100%;background:var(--teal)}
+.verdict{padding:12px 14px;border-radius:9px;font-weight:700}.verdict.good{background:var(--good)}.verdict.bad{background:var(--bad)}
+.muted{color:var(--muted);font-size:.92rem}.grid{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+footer{max-width:960px;margin:0 auto;padding:0 20px 34px;color:var(--muted);font-size:.9rem}
+@media(max-width:640px){table{font-size:.85rem}input[type=text]{width:110px}}
+</style>
+</head>
+<body>
+<header>
+<h1>AHP Consistency Calculator</h1>
+<p>Compare criteria two at a time on Saaty's 1–9 scale. Get geometric-mean weights and the consistency ratio (CR) instantly — free demo of the Decision Matrix Toolkit.</p>
+</header>
+<main>
+<section class="card">
+<h2>1 · How many criteria?</h2>
+<div class="grid">
+<label for="n">Criteria (2–8)</label>
+<select id="n"></select>
+<button class="ghost" id="example" type="button">Load example</button>
+<button class="ghost" id="reset" type="button">Reset to equal</button>
+</div>
+<div id="names" style="margin-top:14px"></div>
+</section>
+<section class="card">
+<h2>2 · Pairwise comparisons</h2>
+<p class="muted">For each pair: how much more important is the <strong>row</strong> criterion than the <strong>column</strong> criterion? 1 = equal, 3 = moderate, 5 = strong, 7 = very strong, 9 = extreme. Fractions (1/3, 1/5…) mean the column criterion matters more. Reciprocals fill in automatically.</p>
+<div id="matrix"></div>
+</section>
+<section class="card">
+<h2>3 · Weights &amp; consistency</h2>
+<div id="results"></div>
+</section>
+<section class="card">
+<h2>How it works</h2>
+<p class="muted">Weight of each criterion = geometric mean of its comparison row, normalised to sum to 100%. λ<sub>max</sub> is estimated from Aw/w; CI = (λ<sub>max</sub> − n)/(n − 1); CR = CI/RI with Saaty's random index (n=3: 0.58, 4: 0.90, 5: 1.12, 6: 1.24, 7: 1.32, 8: 1.41). CR ≤ 0.10 is the usual consistency threshold. This demo runs entirely in your browser — nothing is uploaded.</p>
+<p class="muted">The full Decision Matrix Toolkit adds TOPSIS ranking, weighted scoring, sensitivity analysis and a worked example in Excel/Google Sheets. This page and the toolkit were created with AI assistance and checked against published worked examples.</p>
+</section>
+</main>
+<footer>Decision Matrix Toolkit — free demo. AHP method: Saaty. Decision aid only; always sanity-check the result.</footer>
+<script>
+"use strict";
+const RI={1:0,2:0,3:0.58,4:0.90,5:1.12,6:1.24,7:1.32,8:1.41};
+const SCALE=[["1/9",1/9],["1/8",1/8],["1/7",1/7],["1/6",1/6],["1/5",1/5],["1/4",1/4],["1/3",1/3],["1/2",1/2],["1",1],["2",2],["3",3],["4",4],["5",5],["6",6],["7",7],["8",8],["9",9]];
+let n=4, names=["Price","Quality","Delivery speed","Service & support","Criterion 5","Criterion 6","Criterion 7","Criterion 8"];
+let upper={}; // "i,j" i<j
+function key(i,j){return i+","+j}
+function getVal(i,j){ if(i===j)return 1; if(i<j)return upper[key(i,j)]??1; return 1/(upper[key(j,i)]??1); }
+const nSel=document.getElementById("n");
+for(let k=2;k<=8;k++){const o=document.createElement("option");o.value=k;o.textContent=k;nSel.appendChild(o);}
+nSel.value=n;
+nSel.addEventListener("change",()=>{n=+nSel.value;render();});
+document.getElementById("reset").addEventListener("click",()=>{upper={};render();});
+document.getElementById("example").addEventListener("click",()=>{
+  n=4;nSel.value=4;names=["Price","Quality","Delivery speed","Service & support",...names.slice(4)];
+  upper={};upper[key(0,1)]=1/2;upper[key(0,2)]=2;upper[key(0,3)]=3;upper[key(1,2)]=3;upper[key(1,3)]=5;upper[key(2,3)]=2;render();
+});
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmt(v){ if(Math.abs(v-Math.round(v))<1e-9)return String(Math.round(v)); const inv=1/v; if(Math.abs(inv-Math.round(inv))<1e-9)return "1/"+Math.round(inv); return v.toFixed(2); }
+function render(){
+  // names
+  let h="<table><tr><th>#</th><th>Criterion name</th></tr>";
+  for(let i=0;i<n;i++)h+=`<tr><td>${i+1}</td><td class="name"><input type="text" data-name="${i}" value="${esc(names[i])}" maxlength="40"></td></tr>`;
+  document.getElementById("names").innerHTML=h+"</table>";
+  document.querySelectorAll("[data-name]").forEach(el=>el.addEventListener("input",e=>{names[+e.target.dataset.name]=e.target.value;renderMatrixHead();compute();}));
+  renderMatrix();compute();
+}
+function renderMatrixHead(){renderMatrix();}
+function renderMatrix(){
+  let h="<table><tr><th></th>";
+  for(let j=0;j<n;j++)h+=`<th>${esc(names[j]||("C"+(j+1)))}</th>`;
+  h+="</tr>";
+  for(let i=0;i<n;i++){
+    h+=`<tr><td class="name">${esc(names[i]||("C"+(i+1)))}</td>`;
+    for(let j=0;j<n;j++){
+      if(i===j)h+="<td><strong>1</strong></td>";
+      else if(i<j){
+        const cur=upper[key(i,j)]??1;
+        h+=`<td><select data-pair="${i},${j}" aria-label="${esc(names[i])} versus ${esc(names[j])}">`;
+        for(const [lab,v] of SCALE)h+=`<option value="${v}"${Math.abs(v-cur)<1e-9?" selected":""}>${lab}</option>`;
+        h+="</select></td>";
+      }else h+=`<td class="muted">${fmt(getVal(i,j))}</td>`;
+    }
+    h+="</tr>";
+  }
+  document.getElementById("matrix").innerHTML=h+"</table>";
+  document.querySelectorAll("[data-pair]").forEach(el=>el.addEventListener("change",e=>{
+    const [i,j]=e.target.dataset.pair.split(",").map(Number);upper[key(i,j)]=+e.target.value;renderMatrix();compute();
+  }));
+}
+function compute(){
+  const A=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>getVal(i,j)));
+  const gm=A.map(row=>Math.pow(row.reduce((a,b)=>a*b,1),1/n));
+  const sum=gm.reduce((a,b)=>a+b,0), w=gm.map(g=>g/sum);
+  const Aw=A.map(row=>row.reduce((s,v,j)=>s+v*w[j],0));
+  const lam=Aw.reduce((s,v,i)=>s+v/w[i],0)/n;
+  const ci=n<=1?0:(lam-n)/(n-1), ri=RI[n], cr=ri===0?0:ci/ri;
+  let h="<table><tr><th>Criterion</th><th>Weight</th><th></th></tr>";
+  for(let i=0;i<n;i++)h+=`<tr><td class="name">${esc(names[i]||("C"+(i+1)))}</td><td><strong>${(w[i]*100).toFixed(1)}%</strong></td><td><div class="bar"><i style="width:${(w[i]*100).toFixed(1)}%"></i></div></td></tr>`;
+  h+="</table>";
+  h+=`<p>λ<sub>max</sub> = <strong>${lam.toFixed(4)}</strong> &nbsp;·&nbsp; CI = <strong>${ci.toFixed(4)}</strong> &nbsp;·&nbsp; RI = <strong>${ri.toFixed(2)}</strong> &nbsp;·&nbsp; CR = <strong>${cr.toFixed(4)}</strong></p>`;
+  h+=cr<=0.10?`<p class="verdict good">✓ Consistent — CR ≤ 0.10. These weights are usable.</p>`
+              :`<p class="verdict bad">✗ CR &gt; 0.10 — revise the most extreme comparisons first, then re-check.</p>`;
+  document.getElementById("results").innerHTML=h;
+}
+document.getElementById("example").click();
+</script>
+</body>
+</html>
