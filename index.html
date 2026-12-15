@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AHP Consistency Calculator — Free Demo | Decision Matrix Toolkit</title>
+<title>AHP Consistency Calculator, free demo</title>
 <meta name="description" content="Free AHP pairwise comparison calculator: geometric-mean weights, lambda max, consistency index and consistency ratio for up to 8 criteria.">
 <style>
 :root{--navy:#0f2a43;--teal:#0e7c7b;--bg:#f4f8fa;--card:#fff;--line:#cfdde6;--input:#fff3c4;--good:#e2efda;--bad:#f8d7da;--muted:#5a6b7a}
@@ -27,13 +27,13 @@ footer{max-width:960px;margin:0 auto;padding:0 20px 34px;color:var(--muted);font
 <body>
 <header>
 <h1>AHP Consistency Calculator</h1>
-<p>Compare criteria two at a time on Saaty's 1–9 scale. Get geometric-mean weights and the consistency ratio (CR) instantly — free demo of the Decision Matrix Toolkit.</p>
+<p>Compare criteria two at a time on Saaty's scale from 1 to 9. It works out the weights and the consistency ratio, CR, right away. This is the free demo of the Decision Matrix Toolkit.</p>
 </header>
 <main>
 <section class="card">
 <h2>1 · How many criteria?</h2>
 <div class="grid">
-<label for="n">Criteria (2–8)</label>
+<label for="n">Criteria, 2 to 8</label>
 <select id="n"></select>
 <button class="ghost" id="example" type="button">Load example</button>
 <button class="ghost" id="reset" type="button">Reset to equal</button>
@@ -42,7 +42,7 @@ footer{max-width:960px;margin:0 auto;padding:0 20px 34px;color:var(--muted);font
 </section>
 <section class="card">
 <h2>2 · Pairwise comparisons</h2>
-<p class="muted">For each pair: how much more important is the <strong>row</strong> criterion than the <strong>column</strong> criterion? 1 = equal, 3 = moderate, 5 = strong, 7 = very strong, 9 = extreme. Fractions (1/3, 1/5…) mean the column criterion matters more. Reciprocals fill in automatically.</p>
+<p class="muted">For each pair: how much more important is the <strong>row</strong> criterion than the <strong>column</strong> criterion? 1 = equal, 3 = moderate, 5 = strong, 7 = very strong, 9 = extreme. Fractions like 1/3 mean the column criterion matters more. The reciprocal cells fill themselves in.</p>
 <div id="matrix"></div>
 </section>
 <section class="card">
@@ -51,11 +51,11 @@ footer{max-width:960px;margin:0 auto;padding:0 20px 34px;color:var(--muted);font
 </section>
 <section class="card">
 <h2>How it works</h2>
-<p class="muted">Weight of each criterion = geometric mean of its comparison row, normalised to sum to 100%. λ<sub>max</sub> is estimated from Aw/w; CI = (λ<sub>max</sub> − n)/(n − 1); CR = CI/RI with Saaty's random index (n=3: 0.58, 4: 0.90, 5: 1.12, 6: 1.24, 7: 1.32, 8: 1.41). CR ≤ 0.10 is the usual consistency threshold. This demo runs entirely in your browser — nothing is uploaded.</p>
-<p class="muted">The full Decision Matrix Toolkit adds TOPSIS ranking, weighted scoring, sensitivity analysis and a worked example in Excel/Google Sheets. This page and the toolkit were created with AI assistance and checked against published worked examples.</p>
+<p class="muted">Each weight is the geometric mean of its comparison row, scaled so they add up to 100%. Lambda max comes from Aw over w. CI is lambda max minus n, divided by n minus 1. CR is CI divided by Saaty's random index. The index is 0.58 for 3 criteria, 0.90 for 4, 1.12 for 5, 1.24 for 6, 1.32 for 7 and 1.41 for 8. A CR at or under 0.10 counts as consistent enough. Everything runs in your browser. Nothing is uploaded.</p>
+<p class="muted">The full Decision Matrix Toolkit adds TOPSIS ranking, weighted scoring, sensitivity analysis and a worked example in Excel and Google Sheets. This page and the toolkit were created with AI assistance and checked against published worked examples.</p>
 </section>
 </main>
-<footer>Decision Matrix Toolkit — free demo. AHP method: Saaty. Decision aid only; always sanity-check the result.</footer>
+<footer>Decision Matrix Toolkit free demo. AHP is Saaty's method. It helps you think, it does not decide for you.</footer>
 <script>
 "use strict";
 const RI={1:0,2:0,3:0.58,4:0.90,5:1.12,6:1.24,7:1.32,8:1.41};
@@ -117,8 +117,8 @@ function compute(){
   for(let i=0;i<n;i++)h+=`<tr><td class="name">${esc(names[i]||("C"+(i+1)))}</td><td><strong>${(w[i]*100).toFixed(1)}%</strong></td><td><div class="bar"><i style="width:${(w[i]*100).toFixed(1)}%"></i></div></td></tr>`;
   h+="</table>";
   h+=`<p>λ<sub>max</sub> = <strong>${lam.toFixed(4)}</strong> &nbsp;·&nbsp; CI = <strong>${ci.toFixed(4)}</strong> &nbsp;·&nbsp; RI = <strong>${ri.toFixed(2)}</strong> &nbsp;·&nbsp; CR = <strong>${cr.toFixed(4)}</strong></p>`;
-  h+=cr<=0.10?`<p class="verdict good">✓ Consistent — CR ≤ 0.10. These weights are usable.</p>`
-              :`<p class="verdict bad">✗ CR &gt; 0.10 — revise the most extreme comparisons first, then re-check.</p>`;
+  h+=cr<=0.10?`<p class="verdict good">Consistent. CR is at or under 0.10, so these weights are usable.</p>`
+              :`<p class="verdict bad">CR is over 0.10. Rework your most extreme comparisons first, then check again.</p>`;
   document.getElementById("results").innerHTML=h;
 }
 document.getElementById("example").click();
